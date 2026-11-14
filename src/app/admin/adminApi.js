@@ -373,6 +373,12 @@ export const requestTechnicianApplicationChanges = (id, message) =>
 
 export const rejectTechnicianApplication = (id, reason) => data(api.post(`/admin/technician-applications/${id_(id)}/reject`, { reason }));
 
+// Job requests from WhatsApp (routes/adminJobLeads.js). status omitted: the ones that need the admin. Returns { toReview, leads }.
+export const getJobLeads = (params) => data(api.get('/admin/job-leads', { params: clean(params) }));
+// The Iqama is fine: the bot asks them for their details on WhatsApp.
+export const askJobLeadDetails = (id) => data(api.post(`/admin/job-leads/${id_(id)}/ask-details`));
+export const rejectJobLead = (id, reason) => data(api.post(`/admin/job-leads/${id_(id)}/reject`, { reason }));
+
 export const getDispatchSettings = () => data(api.get('/admin/dispatch-settings'));
 
 export const updateDispatchSettings = (body) => data(api.put('/admin/dispatch-settings', body));
@@ -430,6 +436,9 @@ export const adminApi = {
   approveTechnicianApplication,
   requestTechnicianApplicationChanges,
   rejectTechnicianApplication,
+  getJobLeads,
+  askJobLeadDetails,
+  rejectJobLead,
   getDispatchSettings,
   updateDispatchSettings,
 };

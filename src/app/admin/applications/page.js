@@ -7,6 +7,7 @@ import { UserPlus, Check, X, Loader2, RefreshCw, Phone, MessageCircle, IdCard, U
 import { adminApi } from '../adminApi';
 import { useAdminLang } from '../AdminI18n';
 import { useAdminToast, Drawer, ConfirmDialog } from '../components';
+import JobLeads from './JobLeads';
 
 const card = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm';
 const btn = 'inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 min-h-10 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60';
@@ -229,6 +230,10 @@ export default function ApplicationsPage() {
         </div>
       )}
       {selected ? <ApplicationDrawer id={selected} onClose={() => setSelected(null)} onChanged={load} /> : null}
+
+      <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+        <JobLeads />
+      </div>
     </div>
   );
 }
