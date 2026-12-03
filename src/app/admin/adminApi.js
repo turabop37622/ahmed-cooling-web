@@ -319,8 +319,9 @@ export const getWhatsAppHealth = () => data(api.get('/admin/whatsapp/health'));
 
 export const getWhatsAppCustomer = (phone) => data(api.get(`/admin/whatsapp/conversations/${id_(phone)}/customer`));
 
-export const sendWhatsAppReply = (phone, message) =>
-  data(api.post(`/admin/whatsapp/conversations/${id_(phone)}/reply`, { message }));
+// An Arabic customer gets the reply translated into Arabic on the server; { translate: false } sends it exactly as typed.
+export const sendWhatsAppReply = (phone, message, opts = {}) =>
+  data(api.post(`/admin/whatsapp/conversations/${id_(phone)}/reply`, { message, ...opts }));
 
 export const releaseWhatsAppConversation = (phone) =>
   data(api.post(`/admin/whatsapp/conversations/${id_(phone)}/release`));

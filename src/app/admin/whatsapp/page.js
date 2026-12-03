@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { adminApi } from '../adminApi';
 import { useAdminLang } from '../AdminI18n';
 import { useAdminToast } from '../components';
@@ -157,6 +157,20 @@ function MessageBubble({ msg, L }) {
           <p className="text-[11px] opacity-75 mb-0.5">{L('Automated template message', 'رسالة قالب تلقائية')}</p>
         )}
         <p>{msg.body}</p>
+        {/* Arabic customer message: its Roman Urdu translation (made on the server) */}
+        {!mine && msg.translationUr ? (
+          <p className="mt-1.5 border-t border-slate-300/70 pt-1.5 text-[13px] text-slate-700 dark:border-slate-600 dark:text-slate-300" dir="ltr">
+            <span className="me-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{L('Roman Urdu', 'أردو')}</span>
+            {msg.translationUr}
+          </p>
+        ) : null}
+        {/* Admin reply sent in Arabic: what the admin actually typed */}
+        {mine && msg.originalText ? (
+          <p className="mt-1.5 border-t border-white/30 pt-1.5 text-[12px] text-white/85" dir="auto">
+            <span className="me-1 text-[10px] font-semibold uppercase tracking-wide text-white/70">{L('You wrote', 'كتبت')}</span>
+            {msg.originalText}
+          </p>
+        ) : null}
         <p className={`text-[10px] mt-1 ${mine ? 'text-white/70' : 'text-slate-500 dark:text-slate-400'}`} dir="ltr">
           {new Date(msg.createdAt).toLocaleString()}
         </p>
@@ -203,7 +217,8 @@ export default function AdminWhatsAppPage() {
   const [health, setHealth] = useState(null);
   const [customer, setCustomer] = useState(null);
   const [customerLoading, setCustomerLoading] = useState(false);
-  const [customerPanelOpen, setCustomerPanelOpen] = useState(true);
+  // Customer details start folded on a phone, where the chat needs the room
+  const [customerPanelOpen, setCustomerPanelOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 640);
   const [reply, setReply] = useState('');
   const [sending, setSending] = useState(false);
   const [releasing, setReleasing] = useState(false);
@@ -280,12 +295,25 @@ export default function AdminWhatsAppPage() {
 
   const selectedConv = conversations.find((c) => c.phone === selectedPhone);
 
+  // The customer writes in Arabic (their last message has Arabic letters): the reply is translated into Arabic
+  const customerArabic = useMemo(() => {
+    const lastIn = [...messages].reverse().find((m) => m.direction === 'in' && m.messageType !== 'button' && !/^\[/.test(m.body || ''));
+    return !!(lastIn && /[\u0600-\u06FF]/.test(lastIn.body || ''));
+  }, [messages]);
+
   const handleSend = async () => {
     const text = reply.trim();
     if (!text || !selectedPhone || sending) return;
     setSending(true);
     try {
-      await adminApi.sendWhatsAppReply(selectedPhone, text);
+      try {
+        await adminApi.sendWhatsAppReply(selectedPhone, text);
+      } catch (err) {
+        // Translation is down: ask before sending the Roman Urdu / English text as it is
+        if (!(err?.status === 502 || /translat/i.test(err?.message || ''))) throw err;
+        if (!window.confirm(L('The Arabic translation is not available right now. Send your message as typed?', 'الترجمة غير متاحة الآن. هل تريد إرسال رسالتك كما كتبتها؟'))) return;
+        await adminApi.sendWhatsAppReply(selectedPhone, text, { translate: false });
+      }
       setReply('');
       await fetchMessages(selectedPhone, { silent: true });
       await fetchConversations(tab);
@@ -313,6 +341,8 @@ export default function AdminWhatsAppPage() {
 
   return (
     <div className="space-y-4">
+      {/* On a phone an open chat gets the whole screen: the title and notices stay on the conversation list */}
+      <div className={`space-y-4 ${selectedPhone ? 'hidden sm:block' : ''}`}>
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <MessageCircle className="w-5 h-5 text-blue-600" aria-hidden="true" />
@@ -401,8 +431,10 @@ export default function AdminWhatsAppPage() {
         </div>
       )}
 
+      </div>
+
       <div className={`${card} overflow-hidden`}>
-        <div className="flex h-[70vh] min-h-[480px]">
+        <div className={`flex min-h-[420px] ${selectedPhone ? 'h-[calc(100dvh-6rem)] sm:h-[70vh]' : 'h-[70vh]'}`}>
           {/* Conversation list */}
           <div className={`w-full sm:w-80 shrink-0 border-e border-slate-200 dark:border-slate-800 flex flex-col ${selectedPhone ? 'hidden sm:flex' : 'flex'}`}>
             <div className="flex flex-wrap gap-1 p-2 border-b border-slate-100 dark:border-slate-800">
@@ -509,6 +541,11 @@ export default function AdminWhatsAppPage() {
                     )}
                   </p>
                 )}
+                {customerArabic && windowOpen ? (
+                  <p className="mx-3 mb-0 mt-3 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-800 dark:bg-blue-950/40 dark:text-blue-200">
+                    {L('This customer writes in Arabic: type in Roman Urdu or English, your reply is sent to them in Arabic.', 'هذا العميل يكتب بالعربية: اكتب بالأردو أو الإنجليزية وسيُرسل ردك إليه بالعربية.')}
+                  </p>
+                ) : null}
                 <div className="p-3 border-t border-slate-100 dark:border-slate-800 flex items-end gap-2">
                   <textarea
                     value={reply}
