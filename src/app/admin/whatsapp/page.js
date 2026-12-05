@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { adminApi } from '../adminApi';
 import { useAdminLang } from '../AdminI18n';
 import { useAdminToast } from '../components';
+import TechnicianDetailsDrawer from './TechnicianDetailsDrawer';
 import { MessageCircle, Send, RefreshCw, Bot, UserCheck, Clock, ArrowLeft, ChevronDown, User as UserIcon, ClipboardList } from 'lucide-react';
 
 const POLL_MS = 10000;
@@ -222,6 +223,7 @@ export default function AdminWhatsAppPage() {
   const [reply, setReply] = useState('');
   const [sending, setSending] = useState(false);
   const [releasing, setReleasing] = useState(false);
+  const [techOpen, setTechOpen] = useState(false);
   const threadEndRef = useRef(null);
   const seqRef = useRef(0);
 
@@ -500,6 +502,16 @@ export default function AdminWhatsAppPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setTechOpen(true)}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700"
+                      aria-label={L('Send technician details', 'إرسال بيانات الفني')}
+                      title={L('Send technician details', 'إرسال بيانات الفني')}
+                    >
+                      <UserCheck className="w-4 h-4" aria-hidden="true" />
+                      <span className="hidden md:inline">{L('Technician', 'الفني')}</span>
+                    </button>
                     {selectedConv && <StatusBadge status={selectedConv.status} L={L} />}
                     {selectedConv?.status !== 'bot' && (
                       <button
@@ -513,6 +525,16 @@ export default function AdminWhatsAppPage() {
                     )}
                   </div>
                 </div>
+
+                <TechnicianDetailsDrawer
+                  open={techOpen}
+                  onClose={() => setTechOpen(false)}
+                  phone={selectedPhone}
+                  customerName={customer?.user?.fullName || selectedConv?.customerName || ''}
+                  customerArabic={customerArabic}
+                  windowOpen={windowOpen}
+                  onSent={() => { fetchMessages(selectedPhone, { silent: true }); fetchConversations(tab); }}
+                />
 
                 <CustomerPanel
                   customer={customer}

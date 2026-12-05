@@ -323,6 +323,10 @@ export const getWhatsAppCustomer = (phone) => data(api.get(`/admin/whatsapp/conv
 export const sendWhatsAppReply = (phone, message, opts = {}) =>
   data(api.post(`/admin/whatsapp/conversations/${id_(phone)}/reply`, { message, ...opts }));
 
+// The technician's name and number + 'will contact you soon' (body: { technicianName, technicianPhone } or { technicianId })
+export const sendWhatsAppTechnicianDetails = (phone, body) =>
+  data(api.post(`/admin/whatsapp/conversations/${id_(phone)}/technician-details`, body));
+
 export const releaseWhatsAppConversation = (phone) =>
   data(api.post(`/admin/whatsapp/conversations/${id_(phone)}/release`));
 
@@ -422,6 +426,7 @@ export const adminApi = {
   getWhatsAppCustomer,
   sendWhatsAppReply,
   releaseWhatsAppConversation,
+  sendWhatsAppTechnicianDetails,
   getWallets,
   getWallet,
   topUpWallet,
