@@ -510,7 +510,7 @@ export default function AdminWhatsAppPage() {
                       title={L('Send technician details', 'إرسال بيانات الفني')}
                     >
                       <UserCheck className="w-4 h-4" aria-hidden="true" />
-                      <span className="hidden md:inline">{L('Technician', 'الفني')}</span>
+                      <span>{L('Technician', 'الفني')}</span>
                     </button>
                     {selectedConv && <StatusBadge status={selectedConv.status} L={L} />}
                     {selectedConv?.status !== 'bot' && (
