@@ -233,6 +233,9 @@ export const updatePayment = (id, { paymentStatus, paymentMethod } = {}) =>
 
 export const deleteBooking = (id) => data(api.delete(`/admin/bookings/${id_(id)}`));
 
+// Changes a booking's date / time (the customer is notified). time like "6:00 PM"; omitted keeps the time.
+export const rescheduleBooking = (id, { date, time }) => data(api.put(`/bookings/${id_(id)}/reschedule`, clean({ date, time })));
+
 export const getTechnicians = () => data(api.get('/admin/technicians'));
 
 // ─────────────────────────────────────────
@@ -399,6 +402,7 @@ export const adminApi = {
   assignTechnician,
   updatePayment,
   deleteBooking,
+  rescheduleBooking,
   getTechnicians,
   getTechniciansFull,
   getTechnician,

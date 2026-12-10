@@ -371,6 +371,17 @@ function SettingsTab() {
     <div className="space-y-4">
       <div className={`${card} p-5`}>
         <Switch
+          checked={settings.adminConfirmFirst !== false}
+          busy={busy}
+          onChange={(next) => save({ adminConfirmFirst: next })}
+          label={L('I confirm every booking\'s time first', 'أؤكد موعد كل حجز بنفسي أولاً')}
+          description={settings.adminConfirmFirst !== false
+            ? L('ON: a new booking waits on the Bookings page. Check the technicians are free, change the time if needed, then press Confirm: only then is it sent to the technicians and the customer told on WhatsApp.', 'مفعّل: ينتظر الحجز الجديد في صفحة الحجوزات. تأكد أن الفنيين متاحون، غيّر الموعد إذا لزم، ثم اضغط «تأكيد»: عندها فقط يُرسل للفنيين ويُبلَّغ العميل على واتساب.')
+            : L('OFF: a booking goes to the technicians as soon as the customer confirms it.', 'متوقف: يُرسل الحجز للفنيين فور تأكيد العميل.')}
+        />
+      </div>
+      <div className={`${card} p-5`}>
+        <Switch
           checked={settings.offerMode}
           busy={busy}
           onChange={(next) => setConfirmMode(next)}

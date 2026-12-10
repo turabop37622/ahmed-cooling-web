@@ -15,8 +15,22 @@ import Drawer from '../components/Drawer';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { StatusBadge, PriorityBadge } from '../components/Badges';
 import {
-  getBooking, updateBookingStatus, assignTechnician, updatePayment, deleteBooking, getTechnicians,
+  getBooking, updateBookingStatus, assignTechnician, updatePayment, deleteBooking, getTechnicians, rescheduleBooking,
 } from '../adminApi';
+
+// "18:30" (time input) -> "6:30 PM" (how bookings store the time); and back
+const to12h = (hhmm) => {
+  const m = /^(\d{2}):(\d{2})$/.exec(hhmm || '');
+  if (!m) return '';
+  const h = Number(m[1]);
+  return `${((h + 11) % 12) + 1}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
+};
+const to24h = (t) => {
+  const m = /^(\d{1,2}):(\d{2})\s*([AP])M$/i.exec(String(t || '').trim());
+  if (!m) return '';
+  const h = (Number(m[1]) % 12) + (m[3].toUpperCase() === 'P' ? 12 : 0);
+  return `${String(h).padStart(2, '0')}:${m[2]}`;
+};
 import {
   nextActions, canCancel, canDelete, canAssign, normalizeStatus, statusLabel, serviceInfo, serviceName,
   categoryLabel, customerNameOf, phoneOf, orderRef, coordsOf, mapLink, whatsappLink, telLink,
@@ -84,6 +98,7 @@ export default function BookingDrawer({ bookingId, initial, servicesById, refres
   const [techs, setTechs] = useState(null);
   const [techError, setTechError] = useState('');
   const [payMethod, setPayMethod] = useState('');
+  const [timeEdit, setTimeEdit] = useState(null); // { date, time } while changing the appointment
 
   const load = useCallback(async ({ silent } = {}) => {
     if (!bookingId) return null;
@@ -113,7 +128,7 @@ export default function BookingDrawer({ bookingId, initial, servicesById, refres
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookingId, refreshKey]);
 
-  useEffect(() => { setAssignOpen(false); setDialog(null); }, [bookingId]);
+  useEffect(() => { setAssignOpen(false); setDialog(null); setTimeEdit(null); }, [bookingId]);
 
   const loadTechs = useCallback(async () => {
     setTechError('');
@@ -159,6 +174,13 @@ export default function BookingDrawer({ bookingId, initial, servicesById, refres
       lock.current = false;
       setBusy(null);
     }
+  };
+
+  const saveTime = async () => {
+    if (!timeEdit?.date) return;
+    const ok = await run('reschedule', () => rescheduleBooking(booking._id, { date: timeEdit.date, time: to12h(timeEdit.time) || undefined }),
+      L('Appointment changed. The customer has been notified.', 'تم تغيير الموعد وإبلاغ العميل.'));
+    if (ok) setTimeEdit(null);
   };
 
   const changeStatus = (to, extra = {}) =>
@@ -334,8 +356,63 @@ export default function BookingDrawer({ bookingId, initial, servicesById, refres
               </div>
             </div>
 
+            {/* Waiting for the admin: the customer said yes, the time is not confirmed yet */}
+            {status === 'pending' && (
+              <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-200">
+                <p className="font-semibold">
+                  {booking.whatsappBot?.customerReply === 'confirm'
+                    ? L('✅ The customer confirmed. Now confirm the time.', '✅ أكّد العميل الحجز. أكّد الموعد الآن.')
+                    : L('Waiting for your confirmation', 'بانتظار تأكيدك')}
+                </p>
+                <p className="mt-0.5 text-xs">
+                  {L(
+                    'Check that a technician is free at this time. Change the time below if needed, then press Confirm: only then is it sent to the technicians and the customer told on WhatsApp.',
+                    'تأكد أن فنياً متاحاً في هذا الوقت. غيّر الموعد بالأسفل إذا لزم، ثم اضغط «تأكيد»: عندها فقط يُرسل للفنيين ويُبلَّغ العميل على واتساب.'
+                  )}
+                </p>
+              </div>
+            )}
+
             {/* Schedule */}
-            <Section icon={Calendar} title={L('Appointment', 'الموعد')}>
+            <Section
+              icon={Calendar}
+              title={L('Appointment', 'الموعد')}
+              action={['pending', 'confirmed', 'assigned'].includes(status) && !timeEdit ? (
+                <button
+                  type="button"
+                  disabled={anyBusy}
+                  onClick={() => setTimeEdit({ date: date || '', time: to24h(time) })}
+                  className="text-xs font-semibold text-blue-700 hover:underline disabled:opacity-50 dark:text-blue-300"
+                >
+                  {L('Change time', 'تغيير الموعد')}
+                </button>
+              ) : null}
+            >
+              {timeEdit && (
+                <div className="mb-3 space-y-2 rounded-xl border border-blue-200 bg-white p-3 dark:border-blue-500/30 dark:bg-slate-900">
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block text-xs text-slate-600 dark:text-slate-400">
+                      {L('New date', 'التاريخ الجديد')}
+                      <input type="date" value={timeEdit.date} onChange={(e) => setTimeEdit((t) => ({ ...t, date: e.target.value }))}
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+                    </label>
+                    <label className="block text-xs text-slate-600 dark:text-slate-400">
+                      {L('New time', 'الوقت الجديد')}
+                      <input type="time" step="1800" value={timeEdit.time} onChange={(e) => setTimeEdit((t) => ({ ...t, time: e.target.value }))}
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+                    </label>
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={saveTime} disabled={anyBusy || !timeEdit.date} className={`${BTN} ${TONES.primary} min-h-9 px-3`}>
+                      {busy === 'reschedule' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+                      {L('Save time', 'حفظ الموعد')}
+                    </button>
+                    <button type="button" onClick={() => setTimeEdit(null)} disabled={anyBusy} className={`${BTN} ${TONES.secondary} min-h-9 px-3`}>
+                      {L('Cancel', 'إلغاء')}
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <span className="block text-xs text-slate-600 dark:text-slate-400">{L('Date', 'التاريخ')}</span>
