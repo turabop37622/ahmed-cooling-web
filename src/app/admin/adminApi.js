@@ -330,6 +330,10 @@ export const sendWhatsAppReply = (phone, message, opts = {}) =>
 export const sendWhatsAppTechnicianDetails = (phone, body) =>
   data(api.post(`/admin/whatsapp/conversations/${id_(phone)}/technician-details`, body));
 
+// Bot on/off for one chat. Off: the bot answers nothing in it until switched on again.
+export const setWhatsAppBot = (phone, enabled) =>
+  data(api.post(`/admin/whatsapp/conversations/${id_(phone)}/bot`, { enabled }));
+
 export const releaseWhatsAppConversation = (phone) =>
   data(api.post(`/admin/whatsapp/conversations/${id_(phone)}/release`));
 
@@ -430,6 +434,7 @@ export const adminApi = {
   getWhatsAppCustomer,
   sendWhatsAppReply,
   releaseWhatsAppConversation,
+  setWhatsAppBot,
   sendWhatsAppTechnicianDetails,
   getWallets,
   getWallet,

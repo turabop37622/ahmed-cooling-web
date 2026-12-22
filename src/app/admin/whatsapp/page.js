@@ -60,7 +60,14 @@ function ConversationRow({ conv, active, onClick, L }) {
         <span className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">{timeAgo(conv.lastMessageAt, L)}</span>
       </div>
       <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5" dir="auto">{conv.lastMessagePreview || '—'}</p>
-      <div className="mt-1.5"><StatusBadge status={conv.status} L={L} /></div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <StatusBadge status={conv.status} L={L} />
+        {conv.botOff && (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+            <Bot className="w-3 h-3" aria-hidden="true" />{L('Bot off', 'البوت متوقف')}
+          </span>
+        )}
+      </div>
     </button>
   );
 }
@@ -327,13 +334,16 @@ export default function AdminWhatsAppPage() {
     }
   };
 
-  const handleRelease = async () => {
+  // Switches the bot on or off for this chat (off: the bot answers nothing here until it is switched on again)
+  const setBot = async (enabled) => {
     if (!selectedPhone || releasing) return;
     setReleasing(true);
     try {
-      await adminApi.releaseWhatsAppConversation(selectedPhone);
+      await adminApi.setWhatsAppBot(selectedPhone, enabled);
       await fetchConversations(tab);
-      toast?.success(L('Handed back to the bot', 'تم إرجاعها للبوت'));
+      toast?.success(enabled
+        ? L('Bot switched on for this chat', 'تم تشغيل البوت في هذه المحادثة')
+        : L('Bot switched off for this chat. Reply yourself.', 'تم إيقاف البوت في هذه المحادثة. رد بنفسك.'));
     } catch (err) {
       toast?.error(err?.message || L('Failed', 'فشلت العملية'));
     } finally {
@@ -512,17 +522,28 @@ export default function AdminWhatsAppPage() {
                       <UserCheck className="w-4 h-4" aria-hidden="true" />
                       <span>{L('Technician', 'الفني')}</span>
                     </button>
-                    {selectedConv && <StatusBadge status={selectedConv.status} L={L} />}
-                    {selectedConv?.status !== 'bot' && (
-                      <button
-                        type="button"
-                        onClick={handleRelease}
-                        disabled={releasing}
-                        className="text-xs font-semibold text-blue-700 dark:text-blue-300 hover:underline disabled:opacity-50"
-                      >
-                        {L('Return to bot', 'إرجاع للبوت')}
-                      </button>
-                    )}
+                    {selectedConv && (() => {
+                      // ON: the bot answers this chat. OFF: switched off by an admin, or paused because someone is replying.
+                      const botOn = !selectedConv.botOff && selectedConv.status === 'bot';
+                      return (
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={botOn}
+                          onClick={() => setBot(!botOn)}
+                          disabled={releasing}
+                          title={botOn
+                            ? L('The bot answers this chat. Tap to switch it off and reply yourself.', 'البوت يرد في هذه المحادثة. اضغط لإيقافه والرد بنفسك.')
+                            : L('The bot is off in this chat. Tap to switch it on.', 'البوت متوقف في هذه المحادثة. اضغط لتشغيله.')}
+                          className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold disabled:opacity-50 ${botOn
+                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300'
+                            : 'bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200'}`}
+                        >
+                          <Bot className="w-4 h-4" aria-hidden="true" />
+                          {botOn ? L('Bot ON', 'البوت يعمل') : L('Bot OFF', 'البوت متوقف')}
+                        </button>
+                      );
+                    })()}
                   </div>
                 </div>
 
