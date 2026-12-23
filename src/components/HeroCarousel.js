@@ -13,6 +13,13 @@ import { pathForLang } from '../lib/lang';
 const EMERGENCY_HREF = `https://wa.me/966544483745?text=${encodeURIComponent('Emergency repair needed / أحتاج إصلاح طارئ')}`;
 const SLIDES = [
   {
+    // First: the Android app (the /download page downloads the APK)
+    key: 'app',
+    href: '/download',
+    altEn: 'Book your service from your phone: download the Ahmed Cooling app for Android',
+    altAr: 'احجز صيانتك من جوالك: حمّل تطبيق ورشة أحمد للتبريد لأندرويد',
+  },
+  {
     key: 'ac',
     href: '/services',
     altEn: 'Lasting cool, endless comfort: AC repair and installation in Jeddah and Makkah. Book now',
