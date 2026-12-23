@@ -62,5 +62,6 @@ export default async function sitemap() {
     { url: `${base}/rate`, lastModified: SITE_UPDATED, changeFrequency: 'monthly', priority: 0.6 },
     ...localized('/privacy', { changeFrequency: 'yearly', priority: 0.3 }),
     ...localized('/delete-account', { changeFrequency: 'yearly', priority: 0.2 }),
+    ...localized('/download', { changeFrequency: 'monthly', priority: 0.7 }),
   ];
 }
