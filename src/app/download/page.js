@@ -7,8 +7,8 @@ import { Download, ShieldCheck, Smartphone, CalendarCheck, Wrench, Star } from '
 import { useTranslation } from '@/contexts/TranslationContext';
 
 const APK_URL = 'https://github.com/turabop37622/ahmed-cooling-web/releases/latest/download/AhmedCooling.apk';
-const VERSION = '1.2.0';
-const SIZE_MB = 99;
+const VERSION = '1.2.1';
+const SIZE_MB = 100;
 
 const TEXT = {
   ar: {
