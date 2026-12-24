@@ -16,7 +16,7 @@
    hashed next/font family names on <html>. These values are only the fallback. */
 @theme {
   --font-sans: 'Poppins', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-arabic: 'IBM Plex Sans Arabic', Tahoma, system-ui, sans-serif;
+  --font-arabic: 'Noto Sans Arabic', Tahoma, system-ui, sans-serif;
 }
 
 html {

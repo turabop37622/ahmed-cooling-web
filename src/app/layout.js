@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Poppins, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Poppins, Noto_Sans_Arabic } from "next/font/google";
 import { ThemeProvider } from "../contexts/ThemeContext";
 import { TranslationProvider } from "../contexts/TranslationContext";
 import { AuthProvider } from "../contexts/AuthContext";
@@ -20,7 +20,8 @@ const poppins = Poppins({
   preload: false, // the default (Arabic) pages mostly need the Arabic font; Poppins loads when English text renders
   fallback: ["Segoe UI", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
 });
-const plexArabic = IBM_Plex_Sans_Arabic({
+// Arabic text: Noto Sans Arabic (the Arabic typeface Android phones use), same as the mobile app.
+const arabicFont = Noto_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["300", "400", "500", "600", "700"],
   display: "swap",
@@ -28,7 +29,7 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 });
 const fontVars = {
   "--font-sans": poppins.style.fontFamily,
-  "--font-arabic": plexArabic.style.fontFamily,
+  "--font-arabic": arabicFont.style.fontFamily,
 };
 
 export const viewport = {
