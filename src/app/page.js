@@ -13,7 +13,6 @@ import {
   Award,
   HelpCircle,
   UserCheck,
-  Check,
   ChevronDown,
   MapPin,
   ArrowRight,
@@ -30,10 +29,15 @@ import { areaSlug } from '../lib/areas';
 // Same catalogue as the services and detail pages, so names and prices always match
 const SERVICES_FALLBACK = FALLBACK_SERVICES;
 
+// Brand logos in public/brands (Wikimedia Commons, or the brand's own website for York, General, Super General and
+// Zamil). They sit on white tiles in dark mode too, since several logos are black.
 const BRANDS = [
-  'LG', 'Samsung', 'Daikin', 'Gree', 'Carrier', 'Midea',
-  'York', 'O General', 'Hitachi', 'Panasonic', 'Bosch',
-  'Whirlpool', 'Ariston', 'Super General', 'Zamil', 'Toshiba',
+  { name: 'LG', file: 'lg.svg' }, { name: 'Samsung', file: 'samsung.svg' }, { name: 'Daikin', file: 'daikin.svg' },
+  { name: 'Gree', file: 'gree.svg' }, { name: 'Carrier', file: 'carrier.svg' }, { name: 'Midea', file: 'midea.svg' },
+  { name: 'York', file: 'york.png' }, { name: 'O General', file: 'ogeneral.png' }, { name: 'Hitachi', file: 'hitachi.svg' },
+  { name: 'Panasonic', file: 'panasonic.svg' }, { name: 'Bosch', file: 'bosch.svg' }, { name: 'Whirlpool', file: 'whirlpool.svg' },
+  { name: 'Ariston', file: 'ariston.svg' }, { name: 'Super General', file: 'supergeneral.png' }, { name: 'Zamil', file: 'zamil.svg' },
+  { name: 'Toshiba', file: 'toshiba.svg' },
 ];
 
 const REVIEWS_EN = [
@@ -413,17 +417,24 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4 scroll-reveal-scale delay-150">
-            {BRANDS.map((brand, idx) => (
-              <div
-                key={idx}
-                className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-5 py-3 text-xs sm:text-sm font-semibold text-slate-800 shadow-sm transition hover:border-primary/50 hover:bg-white hover:text-primary dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-200"
+          {/* 16 logos: 8 + 8 on wide screens, rows of 4 on tablets and laptops, 3 a row on phones (a short last row is centred) */}
+          <ul className="mx-auto mt-8 flex flex-wrap justify-center gap-3 sm:gap-4 scroll-reveal-scale delay-150">
+            {BRANDS.map((brand) => (
+              <li
+                key={brand.name}
+                className="flex h-16 basis-[calc((100%-1.5rem)/3)] items-center justify-center rounded-2xl border border-slate-200/80 bg-white px-3 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md sm:h-20 sm:basis-[calc((100%-3rem)/4)] sm:px-4 xl:basis-[calc((100%-7rem)/8)] dark:border-slate-700"
               >
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
-                <span>{brand}</span>
-              </div>
+                <img
+                  src={`/brands/${brand.file}`}
+                  alt={brand.name}
+                  title={brand.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="max-h-8 w-auto max-w-[88%] object-contain sm:max-h-10"
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
